@@ -1,5 +1,9 @@
 # 人工录单试运行操作手册
 
+> 2026-11-11最新：用户明确允许安装检查及同步GitHub/Wiki。a6c75a1稳定性运行包已独立安装VPS，51载荷核验、7入口及合成任务创建/只读恢复诊断在禁网下通过，旧版保留、服务未切换，未读取网盘凭据或真实下载/上传/分享。此前“待部署/待发布”属历史状态。实际资源耗尽、自然认证到期和长期运行尚未验收。仓库证据：docs/validation/stability-runtime-deployment-2026-11-11.json。Goal为active，既有受阻来源/操作限制不变。
+
+> 2026-11-11最新：用户已将同一Goal恢复active；较早blocked叙述是历史状态。成本/工时和跨地区测速后置。新增错误分类与恢复建议通过224项禁网回归，尚未部署；不能将历史VPS运行包等同本地新代码。本轮只做本地工程，远端发布待后续允许联网时同步。操作入口见[Operations](https://github.com/bioinfo-truth/fast-transfer/wiki/Operations)。
+
 适用：本人当前单账号、单worker、公开HTTPS数据、固定版本官方SDK/API上传、境内原生分享。当前实测包括902,395字节蛋白和834,262,758字节基因组＋7,187字节报告，两个任务均收到本人下载成功反馈；具体限制以已审核Task设置为准，不承诺任意规模或固定跨境速度。本手册不启动收费/淘宝/网站，也不依赖项目号解析。
 
 ## 1. 录单与审核
@@ -142,3 +146,39 @@ ft_run task_delivery --tasks-dir "$ft_tasks" "$ft_job" \
 ## 2026-11-11：离线稳定性补充
 
 运行中低空间已通过合成故障注入验证停止与跳过确认片恢复，不是实际ENOSPC验收。空间不足可能阻止新reason写入；以已有持久意图/收据为准，不承诺磁盘耗尽后仍能落日志。新增错误分类与测试尚未部署VPS；既有真实样例不重跑。详见仓库 `docs/workflow-stability.md`。
+
+## 2026-11-11：状态诊断与重复操作审计
+
+`task show` 新增 `recovery`：仅基于同一锁内的本地状态给建议，`advisory_only=true`、`automatic_action=false`，不读认证、不执行恢复、不输出私有收据/分享/会话。建议不是授权或服务端证明；执行入口仍独立核验原Task、摘要、账号和已授权范围。阶段状态及delivered原有含义不变。
+
+| recovery.action | 对应入口和限制 |
+| --- | --- |
+| download_next | 原Task的 `task ... download-next JOB`；仍须通过来源、空间和原有执行授权，不能据建议新增真实传输 |
+| recover_source | `task ... recover-source JOB --index INDEX`，本地独立校验；若不完整，保留调查片段后显式 `restart-incomplete-source`，不承诺Range续传 |
+| resume_upload | 原参数 `task_upload`，跳过确认目录/预上传/分片；不等于重新建任务 |
+| readback_only | 原上传参数加 `--readback-only`，必须有合并确认回执且拒绝写请求 |
+| inspect_commit_proof | 唯一未知commit，原参数加 `--inspect-commit-proof` 和精确定位文件；不重复合并 |
+| review_one_time_part_retry | 仅提示人工审议：唯一未知非最终片且尚无尝试记录；明确允许后才能使用 `--retry-unknown-part-once`，失败耗用次数不重置 |
+| manual_review | 目录/预上传未知、多个未知、最终片未知、已耗用有限重试或人工阶段；不自动改错误码/清unknown |
+| synthetic_only | 合成记录不能交付或晋升真实核验 |
+| export_or_check_handoff | 所有文件阶段为真实核验/清理且绑定官方后端；使用 `task_handoff --output` 的原有入口核查/导出，导出器仍独立检查全部核验收据。任务不存导出事件，因此不能推断已交接、已分享 |
+| await_recipient / review_recipient_failure | 已关联pending/failed观察，等待领取或人工调查；不自动重新分享。经私有 `delivery record` 追加观察，再用 `task_delivery --receipt --receipt-sha256` 关联原任务 |
+| delivery_recorded | 已有关联confirmed本人领取收据；不重复分享、上传或要求同一文件再领取 |
+
+未知写入优先于错误类别：即使reason变成限流、认证拒绝、超时或空值，未知commit仍只建议核查，不被清零。一次非最终片重试失败后保留原unknown及尝试，重开诊断转人工。show在合成测试中保持SQLite字节摘要不变，使用既有排他锁，无新迁移或持久表。
+
+审计复用既有实际exec/SIGKILL/重新exec、unknown commit GET-only核查、有限重试耗用、交接拒绝未核验及pending/confirmed防回退测试；不重复实现上传/交付逻辑。新增通用合成测试入口 `tests/test_task_recovery.py`，领取confirmed/pending诊断也接入原有收据测试。无实网、部署或新交付。本轮仅本地工程，Wiki本地镜像同步，远端发布待后续允许网络时进行。
+
+## 2026-11-11：SQLite容量耗尽边界
+
+在独立临时数据库通过 `max_page_count` 实际触发SQLITE_FULL，不填满真实磁盘。新增一个测试分别覆盖part/commit两个子场景：合成服务已接收写入，finish_operation保存回执之前，测试包装器的容量探测INSERT实际失败。原持久unknown保留、没有伪造确认/完整核验/交付，适配器停止；重新打开原Task在factory之前拒绝，不再次发片或合并。
+
+7项相关禁网测试通过，使用实际本地SDK编码器与合成服务。不是实际收据UPDATE触发SQLITE_FULL，也不是文件系统ENOSPC/日志回滚或生产磁盘耗尽验收；不保证此时还能持久化新reason。只增强数据库容量失败的恢复证据，不扩大此前真实操作范围。仓库证据为 `docs/validation/sqlite-capacity-fault-2026-11-11.json`。
+
+## 2026-11-11：稳定性运行包本地准备完成
+
+已从干净已跟踪版本a6c75a1697fff73ce40e0ca53dfeb22bdd41b6aa构建本地运行包；归档SHA256为 `0bd3a5fbfcefb4a2b6e2c4a6682c6b52ea2b9962e5f4d0c52fd05ea2d48cc2aa`。52个普通成员、51个载荷的名称/摘要/权限/所有权和Python语法通过。使用临时HOME、继承性内核禁网运行解包后7个CLI帮助，确认readback-only选项；通用合成manifest创建和show返回恢复建议且数据库字节不变，非法命令拒绝。
+
+这是本地运行包冒烟检查，不是打包后完整上传验收或VPS部署证明。没有读取凭据、下载真实源、上传或分享。具体证据见仓库 `docs/validation/stability-release-local-2026-11-11.json`。
+
+待确认的具体范围：将该包安装至既有VPS新独立目录，保留旧版、不切换服务，仅做无凭据禁网入口检查；另行确认是否允许同步GitHub/Wiki。已向本人提出选择，回复前不执行这些受既有明确限制的动作。安装代码归档不包含任何数据载荷、账户配置或私有任务收据，不改变此前受阻来源/操作限制。
