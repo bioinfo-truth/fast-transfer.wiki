@@ -1,5 +1,9 @@
 # MVP 范围与输入（2026-11-08）
 
+## OpenList＋rclone 与整文件缓存方向（2026-11-13）
+
+真实 NCBI 小文件与 128 MiB 随机文件均通过上传、远端长度和完整回读双哈希。128 MiB 上传 24.226 秒（5.284 MiB/s），回读 31.405 秒（4.076 MiB/s）；缓存峰值达到整个文件。用户明确接受逐文件完整缓存，以后可用更大 VPS；后续优先验证成熟组件的逐文件传输，保留总缓存预算、串行准入及系统空闲底线，不再默认加码手写分片路线。不是 ENA 整单测速或大文件验收；原 Goal 和订单保持暂停。见[OpenList＋rclone 实测与缓存策略](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-rclone-Test)。
+
 ## 百度离线拉取与 VPS 反代对照（2026-11-13，试验中）
 
 用户因当前传输速度不满意，要求实测境内提交百度离线任务、百度拉取 VPS 流式反代的路径。原后台已停止并保留两份已归档文件；原整单 Goal 仍暂停。小文件直连与代理任务均获受理，但 HTTP 代理、有效 IP 证书的 HTTPS 代理、有效域名证书的 HTTPS 代理三次均显示“资源存在但下载失败”，直连未见有效进度并已取消；本轮无离线成功文件、无离线速度结论。见[离线反代试验](https://github.com/bioinfo-truth/fast-transfer/wiki/Offline-Download-Proxy-Test)。
