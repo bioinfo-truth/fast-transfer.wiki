@@ -105,3 +105,12 @@ GNU 官方约 1 MB 公开文件的直链对照任务等待数分钟仍为 0 字�
 当前 [Cloudflare Quick Tunnel 官方文档](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)说明该入口仅用于测试开发、无可用性保证、进程重启会改变域名；因此不能把它作为几百 GB 正式交付的已验证方案。另据 [Cloudflare Tunnel 官方 FAQ](https://developers.cloudflare.com/cloudflare-one/faq/cloudflare-tunnels-faq/)，Free、Pro、Business 计划对视频与其他大文件传输有特定付费服务要求，实际适用范围、政策与费用需进一步核实，不假定普通套餐可无限量承载本业务。
 
 需验证百度离线的排队、任务有效期、Range、超时重试及多文件并发，不假定云端断点续传；代理重启、源站变更或 CDN 异常均需停下并核查，不能把已提交视为入盘。空间目标仍为固定服务预算及系统保留空间，分流并发、连接与内存须独立控制；临时日志和其他进程也需计入，不能从单次无完整文件落盘推断全主机硬上限。正式使用前还需能证明获取源站摘要、最终网盘内容完整及可交付性。
+
+
+## Cloudflare 大文件条件与 R2 备选（2026-11-13）
+
+Cloudflare 的 [Tunnel FAQ](https://developers.cloudflare.com/cloudflare-one/faq/cloudflare-tunnels-faq/)将公开主机名路由的大文件流量与 CDN 条款关联；[服务专项条款](https://www.cloudflare.com/service-specific-terms-application-services/)对 Free、Pro、Business 的 CDN 提及视频和其他大文件需要相应 Paid Services，且对不成比例的大文件使用保留限用权。条款未给出适用于 FASTQ 的明确大小或比例阈值；购买 Pro/Business 本身不构成已获准经公网隧道反代任意大文件。是否能通过特定付费产品承载本项目的非 Cloudflare 存储源、企业合同或其他配置解决，需书面确认。
+
+[R2 Standard 官方价格](https://developers.cloudflare.com/r2/pricing/)目前为存储 0.015 美元/GB-month、Class A 操作 4.50 美元/百万、Class B 操作 0.36 美元/百万；每月含 10 GB-month、100 万次 A、1000 万次 B 免费额度。直接由 R2 的 S3 API、Workers API 或 r2.dev 域名出站不计 R2 出站费，其他计费服务可能另收费；以计费页现值和税费为准。R2 需要开通订阅，存储按日峰值的月平均核算。
+
+R2 仅作为待验证候选：链路将变成 ENA → R2 对象存储 → 百度离线拉取，不是当前 VPS 零落盘反代。根据 Cloudflare 的 [CDN 条款说明](https://blog.cloudflare.com/updated-tos/) R2 托管内容是其列举的模式之一，但具体访问路径及套餐适用仍需核实。其 [公开开发域名限制](https://developers.cloudflare.com/r2/platform/limits/)可能对请求与吞吐限流、非生产用途，正式使用需自有域名；5 GiB 以上单文件上传需 multipart。百度能否离线拉取 R2、传输速度、实际驻留时间与总费用均未测试，尚不能将该方案作为交付承诺。
