@@ -14,6 +14,12 @@ Syncthing 保留为候选：客户需运行客户端，通常还需设备配对�
 
 参考：[Syncthing 入门](https://docs.syncthing.net/intro/getting-started.html)、[Resilio Sync 3.0 许可](https://help.resilio.com/hc/en-us/articles/31116248751123-Licensing-in-Resilio-Sync-3-0)、[Resilio 商业方案](https://www.resilio.com/sync-vs-connect/)。
 
+### 百度网盘离线拉取：优先候选，等待其他会话完成后测试
+
+优先考察百度网盘离线拉取：先验证直接获取公开数据源，再比较经美国节点流式反向代理获取；115 仅作备选。代理应实际转发数据而非仅重定向，并限制缓冲和目标范围。百度[开放平台 NAS 方案](https://yun.baidu.com/union/industrySolutions?type=storage)曾描述支持 HTTP 链接和 BT 种子离线下载，但这是硬件合作场景的说明，不能据此认定当前账号、普通客户端或现有应用具备该能力；入口、权限、额度、协议与自动化均待核实。
+
+待其他会话完成、避免相互干扰后，再规划受控测试：使用同一公开小文件比较直连与代理，检查实际拉取、网盘回读摘要、Range/恢复、代理磁盘占用及流量，再视结果逐步扩大。尚未测试，不承诺 15 GB、50 文件、速度或自动交付；已有百度有界缓存实网交付记录见[范围与输入](https://github.com/bioinfo-truth/fast-transfer/wiki/MVP-Scope-and-Input)。
+
 ## 候选比较
 
 | 工具 | 文档确认能力 | 适合项目的环节 | 限制与待验证 |
