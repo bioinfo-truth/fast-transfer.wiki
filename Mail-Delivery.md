@@ -31,3 +31,10 @@ SMTPMailClient 增加可选的回环 SSH 隧道参数，复用已验收的严格
 随后通过显式隧道入口复用现有通知 outbox，向既定测试接收者发送本次真实网盘交付邮件：一次持久发送意图，SMTP接受，用户明确确认邮件收到、文件完整下载成功。收件/下载回执私有保存，并与已验签交接绑定；未改写历史SMTP或签名准备记录，也未重发配置测试邮件。Google认证仍留境内，海外仅转发TLS。
 
 本次为受控单文件交付；不代表旧v7/v8常驻服务自动激活或重启恢复验收完成。实网脱敏证据：仓库 docs/validation/bounded-live-delivery-2026-11-13.json。
+
+
+## 整单校验清单附件（2026-11-13，尚未发送新邮件）
+
+直接SMTP交付适配器从原通知已绑定的files生成checksums.tsv附件，列出name、bytes、MD5及SHA256，正文包含附件SHA256。最多100文件、清单32 KiB、MIME总量64 KiB，拒绝异常名称/大小/摘要；92文件模拟发送已核对93行、附件摘要及Message-ID，仍只一次SMTP DATA。原outbox、未知发送停止和境内loopback隧道规则保留，不重发旧通知，也不把Gmail信息部署到海外节点。
+
+119项相关隔离检查通过，不代表真实邮件已发送；最终邮件必须等待整单及分享核验完成，SMTP接受也不等于用户领取。详见仓库docs/delivery-checksum-email.md及validation/range-scan-checksum-mail-2026-11-13.json。
