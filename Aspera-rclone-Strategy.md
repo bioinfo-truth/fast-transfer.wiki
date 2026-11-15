@@ -20,3 +20,7 @@
 另一会话已在真实清单上使用 ascp、OpenList 和 rclone，并记录单路上传及预下载流水。其记录包含一次 ascp 返回成功且长度正确但源 MD5 不匹配，完整重下后通过；还记录不同续传等级切换导致部分源文件从头传输。因此源 MD5 和状态记录不可省略。以原会话的实时状态和[实测记录](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-rclone-Test)为准，不由本页重启、修改其任务或推断最新进度。
 
 以同一 VPS、同一源文件、相同并发和完整校验对照 HTTPS 与 ascp：记录源下载完整耗时（包括启动等待和重试）、上传 ACK 耗时、端到端时间、源端重复字节、内存、实际分配磁盘峰值。先单文件，再验证下载与上传重叠及上限，保留失败记录；按业务需要选择云端核验或完整回读，不能将尺寸或 API ACK 等同内容校验。可用参数和客户端许可按部署版本及源端核实。实际运行和测试结果不由此页推断。
+
+## 减少第二份文件的候选方案
+
+独立测试表明，在 OpenList v4.2.9 中通过 Local 存储内部复制到百度，可能复用已校验的本地源文件，避免 WebDAV 路径的整文件临时副本。8 MiB 和 64 MiB 测试已完整回读校验；更大文件、异常恢复与真实 ascp 文件仍待验证。详见 [OpenList 本地源文件内部复制](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-Local-Source-Copy)。
