@@ -22,3 +22,7 @@
 - 先用受控的大文件与中断场景验证，再考虑实际订单切换。未验证前按最坏情况预留容量；即使这条路径不产生第二份整文件，也须预算源文件、其他并发文件、部分下载、日志及其他缓存，并通过硬限额和空闲空间预留保护系统。
 
 相关背景见 [Aspera、rclone 与 OpenList 的组合策略](https://github.com/bioinfo-truth/fast-transfer/wiki/Aspera-rclone-Strategy)及[OpenList 实测记录](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-rclone-Test)。
+
+## 2.37 GiB 真实 FASTQ 初步测试（2026-11-16）
+
+独立实例中，ENA HTTPS 下载发生连接中断并续传；文件大小 2,546,619,565 字节，源 MD5 与 ENA 一致。Local → 百度复制任务约 329.6 秒，目标大小一致；配置的 OpenList 临时目录以 20 毫秒间隔采样未观察到文件。采样范围不覆盖整机。首次独立完整回读因客户端下载错误而失败，换方式重试进行中；因此本次云端内容完整性尚未确认。该实验未验证 ascp、异常重启恢复或更大文件。
