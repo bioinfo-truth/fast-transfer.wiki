@@ -24,3 +24,11 @@
 ## 减少第二份文件的候选方案
 
 独立测试表明，在 OpenList v4.2.9 中通过 Local 存储内部复制到百度，可能复用已校验的本地源文件，避免 WebDAV 路径的整文件临时副本。8 MiB 和 64 MiB 测试已完整回读校验；更大文件、异常恢复与真实 ascp 文件仍待验证。详见 [OpenList 本地源文件内部复制](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-Local-Source-Copy)。
+
+## 不落完整文件的候选方案（2026-11-16）
+
+- **HTTPS Range 两遍读取 + 官方百度分片上传**：第一遍流式计算完整源 MD5 与各分片 MD5；核验 ENA 全文件 MD5 后按官方预创建，第二遍分片获取并上传，随后合并。须验证源站真实支持范围请求、响应长度、源版本和每片摘要；源改变或摘要不符立即中止。使用有界内存和持久的少量任务元数据，可限制载荷磁盘占用，但要读取源数据两遍；跨进程续传、远端分片过期与并发内存预算需实测。官方 [Go SDK](https://github.com/baidu-netdisk/baidu-drive-sdk-go) 的预创建接口要求分片摘要，不能推断单次未知流可直接调用。该方案尚未完成端到端验证。
+- **ascp stdout + 自定义分片上传**：[IBM 文档](https://www.ibm.com/docs/en/ahts/4.4.x?topic=line-using-standard-io-as-source-destination)描述了向 `stdio://` 下载的单文件模式，但所用客户端版本、ENA 端点、流中断恢复、顺序与数据完整性仍须验证。官方预创建需要分片摘要；可先读取一遍获取摘要再传第二遍，但 Aspera 任意位置续取不能假设可用。用占位摘要单遍预创建属于非文档保障的候选，必须验证账号、分片、失败恢复和完整回读，不能当成官方承诺。
+- **ascp stdout → rclone rcat → OpenList WebDAV**：即使 rcat 有界内存，不等于目标端无缓存；当前测试版 OpenList 百度驱动的 WebDAV 路径会写入完整临时文件，详见 [内部复制研究](https://github.com/bioinfo-truth/fast-transfer/wiki/OpenList-Local-Source-Copy)。[rclone 文档](https://rclone.org/commands/rclone_rcat/)说明标准输入无法整体重试，是否可重试分片取决于后端。
+
+零载荷磁盘仍可能有日志、任务元数据、swap 和系统缓存写盘；内存、源读取次数、重试状态及元数据必须分别限定。两遍方案如每次都先完成全量下载才能上传，端到端时间可能更长；仅完成片段重试需要源支持稳定随机读取。任务状态与文件交付须独立核验。
