@@ -55,3 +55,9 @@ GB 实测中的回读优化：同一 1.34 GB 对象经境内官方接口在约 1
 本轮实网源适配器限定 NCBI HTTPS，固定单 VPS。多 VPS 迁移、双阶段并行、任意时刻即时取消、源流内逐片暂停、歧义写入自动 abort／回收及长期常驻仍未验收。暂停检查点为源阶段完成或确认边界、百度确认片；未知写须核查，不因测试通过解除这些边界。legacy 测试准入策略未产生分享，不替代正式七天交付配置。
 
 核心模块为 r2_orders、r2_order_runner、r2_live_backend、r2_order_handoff；详细设计、操作入口和脱敏 JSON 分别为 docs/r2-multi-order-plan.md、experiments/r2_multi_order_live.py、docs/validation/r2-multi-order-2026-11-20.json。目前保留在工作区，未推送完整代码或发布生产运行包。现有并行修改保留。后续资源与恢复沿 [Issue #4](https://github.com/bioinfo-truth/fast-transfer/issues/4)，整单交接沿 [Issue #7](https://github.com/bioinfo-truth/fast-transfer/issues/7) 跟踪，不关闭更大范围的生产化任务。
+
+## GB 级测试：合并结果未知的恢复
+
+进行中的双订单测试中，一份约 6.08 GB 文件的全部百度分片已确认，合并请求返回 HTTP 504。只读查询发现目标路径存在同大小文件；随后在境内通过官方接口完整回读，大小、MD5 和 SHA-256 均与源一致，耗时约 537 秒。确认旧执行者停止并核对操作绑定后，使用回读证据确认原合并与校验，未重复上传分片；R2 对象在核验后清理并释放预约。百度元数据所列 MD5 与文件完整内容 MD5 不一致，不能单凭该字段判定文件损坏。
+
+以上为单个真实故障恢复记录，恢复代码仍需更广泛的中断测试；整个六文件 GB 级验收仍在运行。
