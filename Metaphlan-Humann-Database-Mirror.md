@@ -6,6 +6,7 @@
 
 | 组件 | 上游文件 | 字节数 |
 | --- | --- | ---: |
+| MetaPhlAn 最新版本指针（动态文件） | [mpa_latest](https://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/mpa_latest) | 随内容变化 |
 | MetaPhlAn 4.1 的 vJun23_202403 markers | [tar](https://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/mpa_vJun23_CHOCOPhlAnSGB_202403.tar)、[md5](https://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/mpa_vJun23_CHOCOPhlAnSGB_202403.md5) | 3,316,336,640 |
 | 同版预构建 Bowtie2 索引（可选择本地构建） | [tar](https://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/bowtie2_indexes/mpa_vJun23_CHOCOPhlAnSGB_202403_bt2.tar) | 22,989,752,320 |
 | HUMAnN 4 alpha ChocoPhlAn full | [tar.gz](https://huttenhower.sph.harvard.edu/humann_data/chocophlan/chocophlan.v4_alpha.tar.gz) | 44,827,960,191 |
@@ -20,6 +21,7 @@ HUMAnN [上游 master 下载清单](https://github.com/biobakery/humann/blob/e07
 ## 建议维护方式，待验证
 
 - 建立只追加的版本目录，保存原始压缩包、来源 URL、获取日期、大小、上游摘要和本地 SHA-256、软件版本、依赖及许可证据；用 manifest 记录上游真实文件、分卷顺序和摘要，禁止用可变 latest 覆盖历史版。
+- 收录上游原始 `mpa_latest`，连同抓取时间、内容和摘要作为快照保存。每个可安装的固定版本目录另放 `mpa_latest`，内容指向该目录实际包含并已核验的数据库索引名；例如 4.1 的文件内容为 `mpa_vJun23_CHOCOPhlAnSGB_202403` 加换行。该固定版本指针是本地生成文件，不冒充上游原件。最新镜像只有在对应数据库及配套文件全部取得、校验并测试后才更新指针；否则保留上次可用版本并标记上游有更新。
 - 先确认数据库及其组成数据的再分发、商业使用条件，软件代码的许可证不自动覆盖数据库；核查不清前不公开分享。
 - 先试较小的 UniRef 和 mapping：源文件下载校验 → 百度上传 → 完整回读 SHA-256 → 境内客户端下载、解包及软件读取。来源未提供可信摘要时，自算哈希只能证明传输前后一致，不能独立证明源内容正确。
 - 完整 ChocoPhlAn 和预构建索引大于目前讨论的 15 GB 单文件范围。若账号/API 不能原样上传，候选是在具备磁盘预算的节点上按固定尺寸分卷，保留原包与每卷摘要、明确重组命令并验证重组结果；分卷并不缩小总数据量，也不证明现有链路支持。可选仅提供 markers 并由用户本地构建索引，需测构建时间和资源。
